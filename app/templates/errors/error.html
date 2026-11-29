@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t('errors_page.title_' ~ code) if code in (403, 404, 413, 429, 500) else t('errors_page.title_generic') }}{% endblock %}
+{% block page_id %}error{% endblock %}
+{% block content %}
+<section class="card empty">
+  <svg class="empty-art" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="52" fill="var(--primary-soft)"/>
+    <path d="M60 22 34 32v18c0 16 11 29 26 35 15-6 26-19 26-35V32L60 22Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M60 44v18M60 72h.01" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+  <p class="eyebrow">{{ t('errors_page.code', code=code) }}</p>
+  <h1>{{ t('errors_page.title_' ~ code) if code in (403, 404, 413, 429, 500) else t('errors_page.title_generic') }}</h1>
+  <p>{{ t('errors_page.text_' ~ code) if code in (403, 404, 413, 429, 500) else t('errors_page.text_generic') }}</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">{{ t('errors_page.home') }}</a>
+  </div>
+</section>
+{% endblock %}

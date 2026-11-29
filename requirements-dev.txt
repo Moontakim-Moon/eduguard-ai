@@ -1,0 +1,9 @@
+-r requirements.txt
+# Testing
+pytest>=8
+playwright>=1.45        # end-to-end tests; then run: python -m playwright install chromium
+mypy>=1.10
+# Only for scripts/export_model.py (re-exporting the trained model)
+scikit-learn==1.6.1
+pandas>=2.0
+joblib>=1.3

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme }}" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %} · {{ t('app.name') }}</title>
+  <meta name="description" content="{{ t('app.meta_description') }}">
+  <meta name="color-scheme" content="light dark">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=1">
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=1"></script>
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+{% include "partials/icons.html" %}
+<a class="skip-link" href="#main">{{ t('nav.skip') }}</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="{{ t('app.name') }} — {{ t('nav.home') }}">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><use href="#logo"/></svg>
+      <span class="brand-text">EduGuard <span class="brand-ai">AI</span></span>
+    </a>
+
+    {% set ep = request.endpoint or '' %}
+    <nav class="nav" id="main-nav" aria-label="{{ t('nav.main') }}">
+      {% if current_user %}
+        <a href="{{ url_for('assessments.dashboard') }}" {% if ep == 'assessments.dashboard' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-grid"/></svg>{{ t('nav.dashboard') }}</a>
+        <a href="{{ url_for('assessments.new') }}" {% if ep == 'assessments.new' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-plus"/></svg>{{ t('nav.new') }}</a>
+        <a href="{{ url_for('assessments.list_view') }}" {% if ep in ('assessments.list_view', 'assessments.detail', 'assessments.edit') %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-list"/></svg>{{ t('nav.cases') }}</a>
+        <a href="{{ url_for('batches.list_view') }}" {% if ep.startswith('batches.') %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-upload"/></svg>{{ t('nav.batches') }}</a>
+        <a href="{{ url_for('main.cohort') }}" {% if ep == 'main.cohort' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-cube"/></svg>{{ t('nav.cohort') }}</a>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin.index') }}" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-shield"/></svg>{{ t('nav.admin') }}</a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('main.index') }}#how" >{{ t('nav.how') }}</a>
+        <a href="{{ url_for('main.cohort') }}" {% if ep == 'main.cohort' %}aria-current="page"{% endif %}>{{ t('nav.cohort') }}</a>
+        <a href="{{ url_for('main.about') }}" {% if ep == 'main.about' %}aria-current="page"{% endif %}>{{ t('nav.about') }}</a>
+        <a class="nav-mobile-only" href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a>
+      {% endif %}
+    </nav>
+
+    <div class="header-tools">
+      <form class="lang-switch" method="post" action="{{ url_for('main.preferences') }}" data-pref-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.method == 'GET' else url_for('main.index') }}">
+        <button type="submit" name="lang" value="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}" lang="en" title="English">EN</button>
+        <button type="submit" name="lang" value="bn" aria-pressed="{{ 'true' if lang == 'bn' else 'false' }}" lang="bn" title="বাংলা">বাং</button>
+      </form>
+      <form method="post" action="{{ url_for('main.preferences') }}" data-theme-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.method == 'GET' else url_for('main.index') }}">
+        {% set next_theme = {'system': 'light', 'light': 'dark', 'dark': 'system'}[theme] %}
+        <button class="icon-btn" type="submit" name="theme" value="{{ next_theme }}" data-theme-toggle
+                aria-label="{{ t('theme.toggle') }} ({{ t('theme.' ~ theme) }})" title="{{ t('theme.toggle') }}: {{ t('theme.' ~ theme) }}">
+          <svg class="icon theme-icon theme-icon-system" aria-hidden="true"><use href="#i-monitor"/></svg>
+          <svg class="icon theme-icon theme-icon-light" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon theme-icon theme-icon-dark" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+      </form>
+
+      {% if current_user %}
+      <div class="user-menu">
+        <button type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu" data-menu-button>
+          <span class="avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span>
+          <span class="user-name">{{ current_user.full_name.split(' ')[0] }}</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+        <div class="menu" id="user-menu" role="menu">
+          <div class="menu-head"><strong>{{ current_user.full_name }}</strong><span class="small subtle">{{ current_user.email }}</span></div>
+          <a role="menuitem" href="{{ url_for('profile.view') }}"><svg class="icon"><use href="#i-user"/></svg>{{ t('nav.profile') }}</a>
+          <a role="menuitem" href="{{ url_for('main.about') }}"><svg class="icon"><use href="#i-info"/></svg>{{ t('nav.about') }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button role="menuitem" type="submit" data-testid="logout"><svg class="icon"><use href="#i-logout"/></svg>{{ t('nav.logout') }}</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+        <a class="btn btn-sm btn-ghost header-login" href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('auth.signup') }}">{{ t('nav.signup') }}</a>
+      {% endif %}
+      <button class="icon-btn nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="{{ t('nav.menu') }}" data-nav-toggle>
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="container">
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>{{ t('footer.disclaimer') }}</p>
+    <div class="footer-links">
+      <a href="{{ url_for('main.about') }}">{{ t('nav.about') }}</a>
+      <a href="{{ url_for('main.about') }}#privacy">{{ t('footer.privacy') }}</a>
+      <span>© {{ num(2026) }} EduGuard AI</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toasts" role="status" aria-live="polite" data-toasts>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="toast {{ category }}" data-toast>
+        <svg class="icon" aria-hidden="true"><use href="#i-{{ 'check' if category == 'success' else ('alert' if category in ('error', 'warning') else 'info') }}"/></svg>
+        <span>{{ message }}</span>
+        <button type="button" aria-label="{{ t('common.dismiss') }}" data-toast-close><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<script type="application/json" id="i18n-data">{{ {'lang': lang, 'strings': js_strings()} | tojson }}</script>
+{% block scripts_data %}{% endblock %}
+</body>
+</html>

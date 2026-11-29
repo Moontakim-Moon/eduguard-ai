@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band_badge, status_chip, prob_bar, pagination, empty_state with context %}
+{% block title %}{{ t('cases.title') }}{% endblock %}
+{% block page_id %}cases{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('cases.eyebrow') }}</span>
+    <h1>{{ t('cases.title') }}</h1>
+    <p class="muted">{{ t('cases.lead') }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('assessments.export_csv', **filters) }}"><svg class="icon"><use href="#i-download"/></svg>{{ t('cases.export') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('assessments.new') }}"><svg class="icon"><use href="#i-plus"/></svg>{{ t('nav.new') }}</a>
+  </div>
+</div>
+
+<form class="filters card" method="get" role="search" aria-label="{{ t('cases.filter_label') }}">
+  <div class="field">
+    <label for="q">{{ t('cases.search') }}</label>
+    <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="{{ t('cases.search_placeholder') }}">
+  </div>
+  <div class="field">
+    <label for="band">{{ t('cases.col_risk') }}</label>
+    <select id="band" name="band"><option value="">{{ t('common.all') }}</option>{% for b in bands %}<option value="{{ b }}" {% if filters.band == b %}selected{% endif %}>{{ t('bands.' ~ b) }}</option>{% endfor %}</select>
+  </div>
+  <div class="field">
+    <label for="status">{{ t('cases.col_status') }}</label>
+    <select id="status" name="status"><option value="">{{ t('common.all') }}</option>{% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ t('status.' ~ s) }}</option>{% endfor %}</select>
+  </div>
+  <div class="field">
+    <label for="sort">{{ t('cases.sort') }}</label>
+    <select id="sort" name="sort">{% for s in sorts %}<option value="{{ s }}" {% if filters.sort == s %}selected{% endif %}>{{ t('cases.sort_' ~ s) }}</option>{% endfor %}</select>
+  </div>
+  {% if filters.batch %}<input type="hidden" name="batch" value="{{ filters.batch }}">{% endif %}
+  <div class="btn-row">
+    <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-search"/></svg>{{ t('cases.apply') }}</button>
+    {% if filters.q or filters.band or filters.status or filters.batch %}<a class="btn btn-ghost" href="{{ url_for('assessments.list_view') }}">{{ t('cases.clear') }}</a>{% endif %}
+  </div>
+</form>
+
+<p class="small muted" aria-live="polite">{{ t('cases.count', n=total) }}</p>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="responsive-table">
+    <thead>
+      <tr><th>{{ t('cases.col_ref') }}</th><th>{{ t('cases.col_risk') }}</th><th>{{ t('cases.col_prob') }}</th><th>{{ t('cases.col_outcome') }}</th><th>{{ t('cases.col_status') }}</th><th>{{ t('cases.col_actions') }}</th><th>{{ t('cases.col_date') }}</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td data-label="{{ t('cases.col_ref') }}"><a class="row-link" href="{{ url_for('assessments.detail', public_id=r.public_id) }}">{{ r.student_ref }}</a></td>
+        <td data-label="{{ t('cases.col_risk') }}">{{ band_badge(r.risk_band) }}</td>
+        <td data-label="{{ t('cases.col_prob') }}">{{ prob_bar(r.p_dropout, r.risk_band) }}</td>
+        <td data-label="{{ t('cases.col_outcome') }}">{{ t('classes.' ~ r.predicted_class) }}</td>
+        <td data-label="{{ t('cases.col_status') }}">{{ status_chip(r.status) }}</td>
+        <td data-label="{{ t('cases.col_actions') }}" class="num">{{ num(r.open_actions) }}</td>
+        <td data-label="{{ t('cases.col_date') }}" class="num">{{ num(r.created_at[:10]) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pagination(page, pages, 'assessments.list_view', filters) }}
+{% elif filters.q or filters.band or filters.status or filters.batch %}
+  {{ empty_state(t('cases.no_match_title'), t('cases.no_match_text')) }}
+{% else %}
+  {{ empty_state(t('cases.empty_title'), t('cases.empty_text'), url_for('assessments.new'), t('nav.new')) }}
+{% endif %}
+{% endblock %}

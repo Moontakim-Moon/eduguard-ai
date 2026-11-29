@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import input_field, field_error with context %}
+{% block title %}{{ t('form.title_' ~ mode) }}{% endblock %}
+{% block page_id %}assessment-form{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}">
+  <a href="{{ url_for('assessments.dashboard') }}">{{ t('nav.dashboard') }}</a><span aria-hidden="true">/</span>
+  {% if mode == 'edit' %}<a href="{{ url_for('assessments.detail', public_id=public_id) }}">{{ ref }}</a><span aria-hidden="true">/</span>{% endif %}
+  <span>{{ t('form.title_' ~ mode) }}</span>
+</nav>
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('form.eyebrow') }}</span>
+    <h1>{{ t('form.title_' ~ mode) }}</h1>
+    <p class="muted">{{ t('form.lead') }}</p>
+  </div>
+</div>
+
+{% if errors %}
+<div class="alert alert-error mb-4" role="alert" tabindex="-1" data-error-summary>
+  <svg class="icon"><use href="#i-alert"/></svg>
+  <div>
+    <p><strong>{{ t('form.error_summary', n=errors|length) }}</strong></p>
+    <ul class="small">{% for key, code in errors.items() %}<li><a href="#{{ key }}" data-error-link="{{ key }}">{{ t('fields.' ~ key ~ '.label') if key != 'student_ref' else t('form.ref_label') }}</a>: {{ t('errors.' ~ code) }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}
+
+<form method="post" novalidate data-wizard data-busy-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <ol class="wizard-steps" data-wizard-steps>
+    <li aria-current="step">{{ t('form.step1') }}</li>
+    <li>{{ t('form.step2') }}</li>
+    <li>{{ t('form.step3') }}</li>
+  </ol>
+
+  <section class="card wizard-panel" data-step="1" aria-labelledby="s1-h">
+    <h2 id="s1-h">{{ t('form.step1_title') }}</h2>
+    <p class="muted">{{ t('form.step1_text') }}</p>
+    <div class="form-grid">
+      <div class="field span-2 {% if errors.student_ref %}has-error{% endif %}">
+        <label for="student_ref">{{ t('form.ref_label') }}</label>
+        <input type="text" id="student_ref" name="student_ref" value="{{ ref }}" maxlength="40" required autocomplete="off" aria-describedby="ref-hint">
+        <span class="hint" id="ref-hint">{{ t('form.ref_hint') }}</span>
+        {{ field_error(errors, 'student_ref') }}
+      </div>
+      {% for f in fields if f.step == 1 %}{{ input_field(f, values, errors, options) }}{% endfor %}
+    </div>
+  </section>
+
+  <section class="card wizard-panel" data-step="2" aria-labelledby="s2-h">
+    <h2 id="s2-h">{{ t('form.step2_title') }}</h2>
+    <p class="muted">{{ t('form.step2_text') }}</p>
+    <div class="form-grid">
+      {% for f in fields if f.step == 2 %}{{ input_field(f, values, errors, options) }}{% endfor %}
+    </div>
+  </section>
+
+  <section class="card wizard-panel" data-step="3" aria-labelledby="s3-h">
+    <h2 id="s3-h">{{ t('form.step3_title') }}</h2>
+    <p class="muted">{{ t('form.step3_text') }}</p>
+    <div class="form-grid">
+      {% for f in fields if f.step == 3 %}{{ input_field(f, values, errors, options) }}{% endfor %}
+    </div>
+    <div class="derived mt-5" aria-live="polite" data-derived>
+      <div>{{ t('features.Curricular units 1st sem (approval ratio)') }}<strong data-derived-ratio>—</strong></div>
+      <div>{{ t('features.Curricular units 1st sem (without evaluations share)') }}<strong data-derived-share>—</strong></div>
+      <div>{{ t('features.Curricular units 1st sem (no units recorded)') }}<strong data-derived-none>—</strong></div>
+    </div>
+    <p class="small subtle mt-2">{{ t('form.derived_note') }}</p>
+    {% if mode == 'new' %}
+    <div class="field mt-4">
+      <label for="notes">{{ t('form.notes_label') }}</label>
+      <textarea id="notes" name="notes" maxlength="2000" aria-describedby="notes-hint">{{ notes }}</textarea>
+      <span class="hint" id="notes-hint">{{ t('form.notes_hint') }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="wizard-nav">
+    <button class="btn" type="button" data-wizard-prev hidden><svg class="icon"><use href="#i-arrow-left"/></svg>{{ t('common.back') }}</button>
+    <span></span>
+    <button class="btn btn-primary" type="button" data-wizard-next>{{ t('common.continue') }}<svg class="icon"><use href="#i-arrow-right"/></svg></button>
+    <button class="btn btn-primary" type="submit" data-wizard-submit data-testid="submit-assessment">
+      <svg class="icon"><use href="#i-shield"/></svg>{{ t('form.submit_' ~ mode) }}
+    </button>
+  </div>
+</form>
+{% endblock %}

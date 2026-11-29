@@ -1,0 +1,122 @@
+{
+  "random_state": 42,
+  "target_map": {
+    "Dropout": 0,
+    "Enrolled": 1,
+    "Graduate": 2
+  },
+  "class_weights": {
+    "0": 1.0382,
+    "1": 1.8561,
+    "2": 0.6675
+  },
+  "stage_features": {
+    "A": [
+      "Marital status",
+      "Application mode",
+      "Course",
+      "Previous qualification",
+      "Nacionality",
+      "Mother's qualification",
+      "Father's qualification",
+      "Mother's occupation",
+      "Father's occupation",
+      "Daytime/evening attendance",
+      "Displaced",
+      "Educational special needs",
+      "Gender",
+      "International",
+      "Application order",
+      "Age at enrollment"
+    ],
+    "B": [
+      "Marital status",
+      "Application mode",
+      "Course",
+      "Previous qualification",
+      "Nacionality",
+      "Mother's qualification",
+      "Father's qualification",
+      "Mother's occupation",
+      "Father's occupation",
+      "Daytime/evening attendance",
+      "Displaced",
+      "Educational special needs",
+      "Gender",
+      "International",
+      "Application order",
+      "Age at enrollment",
+      "Debtor",
+      "Tuition fees up to date",
+      "Scholarship holder",
+      "Curricular units 1st sem (credited)",
+      "Curricular units 1st sem (enrolled)",
+      "Curricular units 1st sem (evaluations)",
+      "Curricular units 1st sem (approved)",
+      "Curricular units 1st sem (grade)",
+      "Curricular units 1st sem (without evaluations)",
+      "Curricular units 1st sem (approval ratio)",
+      "Curricular units 1st sem (without evaluations share)",
+      "Curricular units 1st sem (no units recorded)"
+    ]
+  },
+  "nominal_cols": [
+    "Marital status",
+    "Application mode",
+    "Course",
+    "Previous qualification",
+    "Nacionality",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation"
+  ],
+  "binary_cols": [
+    "Daytime/evening attendance",
+    "Displaced",
+    "Educational special needs",
+    "Gender",
+    "International",
+    "Debtor",
+    "Tuition fees up to date",
+    "Scholarship holder",
+    "Curricular units 1st sem (no units recorded)"
+  ],
+  "numeric_cols": [
+    "Application order",
+    "Age at enrollment",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)",
+    "Curricular units 1st sem (approval ratio)",
+    "Curricular units 1st sem (without evaluations share)"
+  ],
+  "engineered_cols": [
+    "Curricular units 1st sem (approval ratio)",
+    "Curricular units 1st sem (without evaluations share)",
+    "Curricular units 1st sem (no units recorded)"
+  ],
+  "macro_cols": [
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP"
+  ],
+  "sensitive_cols": [
+    "Gender",
+    "Nacionality",
+    "Marital status",
+    "Educational special needs",
+    "International"
+  ],
+  "removed_leakage_cols": [
+    "Curricular units 2nd sem (credited)",
+    "Curricular units 2nd sem (enrolled)",
+    "Curricular units 2nd sem (evaluations)",
+    "Curricular units 2nd sem (approved)",
+    "Curricular units 2nd sem (grade)",
+    "Curricular units 2nd sem (without evaluations)"
+  ]
+}

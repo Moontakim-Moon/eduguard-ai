@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ t('batch.new_title') }}{% endblock %}
+{% block page_id %}batch-new{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}">
+  <a href="{{ url_for('batches.list_view') }}">{{ t('nav.batches') }}</a><span aria-hidden="true">/</span><span>{{ t('batch.new_title') }}</span>
+</nav>
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('batch.eyebrow') }}</span>
+    <h1>{{ t('batch.new_title') }}</h1>
+    <p class="muted">{{ t('batch.new_lead') }}</p>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <section class="card" aria-labelledby="up-h">
+    <h2 id="up-h">{{ t('batch.step_upload') }}</h2>
+    <form method="post" enctype="multipart/form-data" class="stack-sm" data-busy-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="file">{{ t('batch.file_label') }}</label>
+        <input type="file" id="file" name="file" accept=".csv,text/csv" required aria-describedby="file-hint">
+        <span class="hint" id="file-hint">{{ t('batch.file_hint', rows=500) }}</span>
+      </div>
+      <button class="btn btn-primary" type="submit" data-testid="upload-batch"><svg class="icon"><use href="#i-upload"/></svg>{{ t('batch.run') }}</button>
+    </form>
+
+    {% if result %}
+      <hr>
+      {% if result.saved %}
+        <div class="alert alert-warning"><svg class="icon"><use href="#i-alert"/></svg>
+          <div><p>{{ t('batch.saved_with_errors', saved=result.saved, errors=result.errors|length) }}</p>
+          <a class="btn btn-sm" href="{{ url_for('batches.detail', public_id=result.public_id) }}">{{ t('batch.view_results') }}</a></div>
+        </div>
+      {% else %}
+        <div class="alert alert-error"><svg class="icon"><use href="#i-alert"/></svg><p>{{ t('batch.none_valid') }}</p></div>
+      {% endif %}
+      <h3 class="mt-5">{{ t('batch.row_errors') }}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{ t('batch.line') }}</th><th>{{ t('cases.col_ref') }}</th><th>{{ t('batch.problems') }}</th></tr></thead>
+          <tbody>
+          {% for e in result.errors[:100] %}
+            <tr><td class="num">{{ num(e.line) }}</td><td>{{ e.ref or '—' }}</td>
+              <td class="small">{% for k, v in e.errors.items() %}{{ t('fields.' ~ k ~ '.label') if k != 'student_ref' else t('form.ref_label') }}: {{ t('errors.' ~ v) }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="stack">
+    <section class="card">
+      <h2>{{ t('batch.format_title') }}</h2>
+      <p class="muted small">{{ t('batch.format_text') }}</p>
+      <div class="btn-row">
+        <a class="btn btn-sm" href="{{ url_for('batches.template') }}"><svg class="icon"><use href="#i-file"/></svg>{{ t('batch.template') }}</a>
+        <a class="btn btn-sm" href="{{ url_for('static', filename='sample_students.csv') }}" download><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.sample') }}</a>
+      </div>
+      <p class="small subtle mt-4 mb-0">{{ t('batch.sample_note') }}</p>
+    </section>
+    <section class="card">
+      <h2>{{ t('batch.privacy_title') }}</h2>
+      <p class="muted small mb-0">{{ t('batch.privacy_text') }}</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

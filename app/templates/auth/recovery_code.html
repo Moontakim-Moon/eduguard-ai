@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('auth.code_title') }}{% endblock %}
+{% block page_id %}recovery-code{% endblock %}
+{% block content %}
+<section class="card card-pad-lg" aria-labelledby="code-h">
+  <span class="eyebrow"><svg class="icon"><use href="#i-key"/></svg>{{ t('auth.code_eyebrow') }}</span>
+  <h1 id="code-h">{{ t('auth.code_title') }}</h1>
+  <p class="muted">{{ t('auth.code_lead') }}</p>
+  <div class="code-box" data-recovery-code>{{ code }}</div>
+  <div class="btn-row mt-4">
+    <button class="btn" type="button" data-copy="{{ code }}"><svg class="icon"><use href="#i-copy"/></svg>{{ t('common.copy') }}</button>
+    <button class="btn" type="button" data-print><svg class="icon"><use href="#i-printer"/></svg>{{ t('common.print') }}</button>
+  </div>
+  <div class="alert alert-warning mt-5"><svg class="icon"><use href="#i-alert"/></svg><p>{{ t('auth.code_warning') }}</p></div>
+  <div class="btn-row mt-5">
+    <a class="btn btn-primary" href="{{ url_for('assessments.dashboard') if first_time else url_for('profile.view') }}">{{ t('auth.code_continue') }}<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+  </div>
+</section>
+{% endblock %}

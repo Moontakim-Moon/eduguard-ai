@@ -1,0 +1,31 @@
+# Secrets and local configuration
+.env
+*.env.local
+
+# Database files and backups (may contain user data)
+instance/
+*.sqlite3
+*.sqlite3-*
+*.db
+backups/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+
+# Node / TypeScript tooling (compiled JS in app/static/js IS committed)
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Test artifacts
+test-results/
+playwright-report/

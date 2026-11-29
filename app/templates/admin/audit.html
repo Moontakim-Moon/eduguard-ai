@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import pagination with context %}
+{% block title %}{{ t('admin.audit') }}{% endblock %}
+{% block page_id %}admin-audit{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}"><a href="{{ url_for('admin.index') }}">{{ t('nav.admin') }}</a><span aria-hidden="true">/</span><span>{{ t('admin.audit') }}</span></nav>
+<div class="page-head">
+  <div><h1>{{ t('admin.audit') }}</h1><p class="muted">{{ t('admin.audit_lead') }}</p></div>
+  <form method="get" class="flex gap-2 items-end" role="search">
+    <div class="field"><label for="act">{{ t('admin.filter_action') }}</label><input type="search" id="act" name="action" value="{{ action }}" placeholder="auth., admin., assessment."></div>
+    <button class="btn" type="submit">{{ t('cases.apply') }}</button>
+  </form>
+</div>
+<div class="table-wrap">
+  <table class="responsive-table">
+    <thead><tr><th>{{ t('admin.when') }}</th><th>{{ t('admin.who') }}</th><th>{{ t('admin.what') }}</th><th>{{ t('admin.target') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td data-label="{{ t('admin.when') }}" class="num">{{ num(r.created_at|replace('T', ' ')|replace('Z', '')) }}</td>
+        <td data-label="{{ t('admin.who') }}">{{ r.email or '—' }}</td>
+        <td data-label="{{ t('admin.what') }}">{{ t('audit.' ~ r.action) }} <code class="subtle">{{ r.action }}</code></td>
+        <td data-label="{{ t('admin.target') }}">{{ r.entity }} {{ r.entity_id }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pagination(page, pages, 'admin.audit_view', {'action': action}) }}
+{% endblock %}

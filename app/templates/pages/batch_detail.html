@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band_badge, status_chip, prob_bar with context %}
+{% block title %}{{ batch.filename }}{% endblock %}
+{% block page_id %}batch-detail{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}">
+  <a href="{{ url_for('batches.list_view') }}">{{ t('nav.batches') }}</a><span aria-hidden="true">/</span><span>{{ batch.filename }}</span>
+</nav>
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('batch.summary_eyebrow') }}</span>
+    <h1>{{ batch.filename }}</h1>
+    <p class="muted">{{ t('batch.summary_meta', rows=batch.row_count, skipped=batch.error_count, date=num(batch.created_at[:10])) }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('batches.export', public_id=batch.public_id) }}"><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.export') }}</a>
+    <a class="btn" href="{{ url_for('assessments.list_view', batch=batch.public_id) }}"><svg class="icon"><use href="#i-list"/></svg>{{ t('batch.open_cases') }}</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  {% for b in ['high', 'medium', 'low'] %}
+  <div class="card kpi {{ 'is-high' if b == 'high' }} reveal">
+    <div class="kpi-label">{{ band_badge(b) }}</div>
+    <div class="kpi-value">{{ num(summary[b]) }}</div>
+    <div class="kpi-note">{{ t('batch.share', p=pct(summary[b] / (total or 1))) }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<section class="card mt-5" aria-labelledby="rank-h">
+  <div class="card-head"><div><h2 id="rank-h">{{ t('batch.ranked_title') }}</h2><p class="muted small">{{ t('batch.ranked_text') }}</p></div></div>
+  <div class="table-wrap">
+    <table class="responsive-table">
+      <thead><tr><th>#</th><th>{{ t('cases.col_ref') }}</th><th>{{ t('cases.col_risk') }}</th><th>{{ t('cases.col_prob') }}</th><th>{{ t('cases.col_outcome') }}</th><th>{{ t('cases.col_status') }}</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td data-label="#" class="num">{{ num(loop.index) }}</td>
+          <td data-label="{{ t('cases.col_ref') }}"><a class="row-link" href="{{ url_for('assessments.detail', public_id=r.public_id) }}">{{ r.student_ref }}</a></td>
+          <td data-label="{{ t('cases.col_risk') }}">{{ band_badge(r.risk_band) }}</td>
+          <td data-label="{{ t('cases.col_prob') }}">{{ prob_bar(r.p_dropout, r.risk_band) }}</td>
+          <td data-label="{{ t('cases.col_outcome') }}">{{ t('classes.' ~ r.predicted_class) }}</td>
+          <td data-label="{{ t('cases.col_status') }}">{{ status_chip(r.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card danger-zone mt-5" aria-labelledby="bdel-h">
+  <h2 id="bdel-h">{{ t('batch.delete_title') }}</h2>
+  <p class="muted small">{{ t('batch.delete_text') }}</p>
+  <div class="btn-row">
+    <form method="post" action="{{ url_for('batches.delete', public_id=batch.public_id) }}" data-confirm data-confirm-title="{{ t('batch.delete_title') }}" data-confirm-body="{{ t('batch.delete_keep_body') }}" data-confirm-ok="{{ t('batch.delete_keep') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm" type="submit">{{ t('batch.delete_keep') }}</button>
+    </form>
+    <form method="post" action="{{ url_for('batches.delete', public_id=batch.public_id) }}" data-confirm data-confirm-title="{{ t('batch.delete_title') }}" data-confirm-body="{{ t('batch.delete_all_body', n=batch.row_count) }}" data-confirm-ok="{{ t('batch.delete_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="with_assessments" value="1">
+      <button class="btn btn-sm btn-danger" type="submit"><svg class="icon"><use href="#i-trash"/></svg>{{ t('batch.delete_all') }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

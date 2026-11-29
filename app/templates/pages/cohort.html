@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('cohort.title') }}{% endblock %}
+{% block page_id %}cohort{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><svg class="icon"><use href="#i-cube"/></svg>{{ t('cohort.eyebrow') }}</span>
+    <h1>{{ t('cohort.title') }}</h1>
+    <p class="muted">{{ t('cohort.lead') }}</p>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <section class="card" aria-labelledby="map-title">
+    <h2 id="map-title" class="sr-only">{{ t('cohort.title') }}</h2>
+    <div class="cohort-stage" data-cohort-stage>
+      <canvas data-cohort3d {% if request.args.get('p') %}data-highlight="{{ request.args.get('ar', '') }},{{ request.args.get('g', '') }},{{ request.args.get('p', '') }}"{% endif %}
+              role="img" aria-label="{{ t('cohort.canvas_label') }}" tabindex="0"></canvas>
+      <div class="cohort-tip" data-cohort-tip></div>
+      <div class="cohort-controls">
+        <button class="icon-btn" type="button" data-cohort-reset aria-label="{{ t('cohort.reset') }}" title="{{ t('cohort.reset') }}"><svg class="icon"><use href="#i-refresh"/></svg></button>
+      </div>
+    </div>
+    <div class="cohort-legend">
+      <span><i class="dot dot-dropout"></i>{{ t('classes.Dropout') }}</span>
+      <span><i class="dot dot-enrolled"></i>{{ t('classes.Enrolled') }}</span>
+      <span><i class="dot dot-graduate"></i>{{ t('classes.Graduate') }}</span>
+      {% if request.args.get('p') %}<span><i class="dot dot-you"></i>{{ t('cohort.this_student') }}</span>{% endif %}
+    </div>
+    <p class="small subtle mt-4 mb-0">{{ t('cohort.controls') }}</p>
+  </section>
+  <aside class="stack">
+    <section class="card">
+      <h2>{{ t('cohort.axes_title') }}</h2>
+      <dl class="dl">
+        <dt>{{ t('cohort.dir_across') }}</dt><dd>{{ t('cohort.axis_across') }}</dd>
+        <dt>{{ t('cohort.dir_up') }}</dt><dd>{{ t('cohort.axis_up') }}</dd>
+        <dt>{{ t('cohort.dir_depth') }}</dt><dd>{{ t('cohort.axis_depth') }}</dd>
+      </dl>
+    </section>
+    <section class="card">
+      <h2>{{ t('cohort.read_title') }}</h2>
+      <p class="muted">{{ t('cohort.read_text') }}</p>
+      <p class="small subtle mb-0" data-cohort-summary>{{ t('cohort.summary_loading') }}</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

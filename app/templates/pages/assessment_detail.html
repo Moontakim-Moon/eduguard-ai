@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band_badge, status_chip with context %}
+{% block title %}{{ a.student_ref }} · {{ t('result.title') }}{% endblock %}
+{% block page_id %}assessment-detail{% endblock %}
+
+{% macro show_value(feature, value) -%}
+{%- set f = by_feature.get(feature) -%}
+{%- if f and f.kind == 'category' -%}{{ category_label(feature, value) }}
+{%- elif f and f.kind == 'binary' -%}{{ t('fields.' ~ f.key ~ ('.yes' if value|int == 1 else '.no')) }}
+{%- elif feature.endswith('(approval ratio)') or feature.endswith('(without evaluations share)') -%}{{ pct(value) }}
+{%- elif feature.endswith('(no units recorded)') -%}{{ t('common.yes') if value|int == 1 else t('common.no') }}
+{%- elif feature.endswith('(grade)') -%}{{ num('%.2f'|format(value)) }}
+{%- else -%}{{ num(value|int) }}{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}">
+  <a href="{{ url_for('assessments.list_view') }}">{{ t('nav.cases') }}</a><span aria-hidden="true">/</span><span>{{ a.student_ref }}</span>
+</nav>
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('result.eyebrow') }}</span>
+    <h1 class="flex items-center gap-3 wrap">{{ a.student_ref }} {{ band_badge(a.risk_band) }}</h1>
+    <p class="muted">{{ t('result.meta', date=num(a.created_at[:10]), version=a.model_version) }}{% if a.updated_at[:16] != a.created_at[:16] %} · {{ t('result.updated', date=num(a.updated_at[:10])) }}{% endif %}</p>
+  </div>
+  <div class="btn-row no-print">
+    <a class="btn btn-sm" href="{{ url_for('assessments.edit', public_id=a.public_id) }}"><svg class="icon"><use href="#i-edit"/></svg>{{ t('result.edit') }}</a>
+    <a class="btn btn-sm" href="{{ url_for('main.cohort', ar='%.3f'|format(row['Curricular units 1st sem (approval ratio)']), g='%.2f'|format(row['Curricular units 1st sem (grade)']), p='%.3f'|format(a.p_dropout)) }}"><svg class="icon"><use href="#i-cube"/></svg>{{ t('result.cohort') }}</a>
+    <button class="btn btn-sm" type="button" data-print><svg class="icon"><use href="#i-printer"/></svg>{{ t('common.print') }}</button>
+    <form method="post" action="{{ url_for('assessments.delete', public_id=a.public_id) }}" data-confirm
+          data-confirm-title="{{ t('result.delete_title') }}" data-confirm-body="{{ t('result.delete_body') }}" data-confirm-ok="{{ t('common.delete') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-ghost" type="submit"><svg class="icon"><use href="#i-trash"/></svg>{{ t('common.delete') }}</button>
+    </form>
+  </div>
+</div>
+
+<section class="card card-pad-lg reveal" aria-labelledby="risk-h">
+  <div class="result-hero">
+    <div class="gauge" data-gauge data-p="{{ a.p_dropout }}" data-high="{{ params.thresholds.high }}" data-medium="{{ params.thresholds.medium }}"
+         data-caption="{{ t('result.gauge_caption') }}">
+      <p class="kpi-value">{{ pct(a.p_dropout) }}</p>
+    </div>
+    <div>
+      <h2 id="risk-h">{{ t('result.headline_' ~ a.risk_band) }}</h2>
+      <p class="muted">{{ t('result.band_explain_' ~ a.risk_band, p=pct(a.p_dropout), high=pct(params.thresholds.high, 1), medium=pct(params.thresholds.medium, 1)) }}</p>
+      <div class="prob-list mt-4" aria-label="{{ t('result.probabilities') }}">
+        {% for cls, p in [('Dropout', a.p_dropout), ('Enrolled', a.p_enrolled), ('Graduate', a.p_graduate)] %}
+        <div class="prob-row">
+          <span>{{ t('classes.' ~ cls) }}{% if cls == a.predicted_class %} <span class="chip">{{ t('result.most_likely') }}</span>{% endif %}</span>
+          <span class="track"><span class="fill {{ cls }}" data-width="{{ '%.1f'|format(p * 100) }}"></span></span>
+          <strong>{{ pct(p) }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="small subtle mt-4 mb-0">{{ t('result.class_note') }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-main mt-5">
+  <div class="stack">
+    <section class="card reveal" aria-labelledby="why-h">
+      <div class="card-head">
+        <div><h2 id="why-h">{{ t('result.why_title') }}</h2><p class="muted small">{{ t('result.why_text') }}</p></div>
+      </div>
+      {% set max_abs = factors | map(attribute='contribution') | map('abs') | max if factors else 1 %}
+      <div class="factor-chart" role="list">
+        {% for f in factors %}
+        <div class="factor" role="listitem">
+          <div class="factor-name">{{ t('features.' ~ f.feature) }}<small>{{ show_value(f.feature, row[f.feature]) }} · {{ t('result.raises') if f.contribution > 0 else t('result.lowers') }}</small></div>
+          <div class="factor-track" aria-hidden="true"><span class="factor-bar {{ 'up' if f.contribution > 0 else 'down' }}" data-width="{{ ((f.contribution|abs) / max_abs * 50)|round(1) }}"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="factor-legend" aria-hidden="true"><span>← {{ t('result.lowers') }}</span><span>{{ t('result.raises') }} →</span></div>
+      <p class="small subtle mt-4 mb-0">{{ t('result.why_caution') }}</p>
+    </section>
+
+    <section class="card reveal" aria-labelledby="sugg-h">
+      <h2 id="sugg-h">{{ t('result.suggestions_title') }}</h2>
+      <p class="muted small">{{ t('result.suggestions_text') }}</p>
+      <div class="stack-sm">
+        {% for s in suggestions %}
+        <article class="suggestion">
+          <div class="suggestion-icon"><svg class="icon"><use href="#{{ {'academic_support': 'i-book', 'engagement_followup': 'i-message', 'financial_referral': 'i-wallet', 'verify_records': 'i-clipboard', 'advisor_meeting': 'i-users', 'routine_checkin': 'i-calendar'}[s.key] }}"/></svg></div>
+          <div class="w-full">
+            <h3>{{ t('actions.' ~ s.key ~ '.title') }}</h3>
+            <p>{{ t('actions.' ~ s.key ~ '.text') }}</p>
+            {% if s.key == 'academic_support' %}<p class="small subtle">{{ t('actions.academic_support.evidence', ratio=pct(s.evidence.approval_ratio), r=pct(s.evidence.ratio_threshold), grade=num(s.evidence.grade), g=num(s.evidence.grade_threshold)) }}</p>{% endif %}
+            {% if s.key == 'engagement_followup' %}<p class="small subtle">{{ t('actions.engagement_followup.evidence', share=pct(s.evidence.share)) }}</p>{% endif %}
+            <button class="btn btn-sm" type="button" data-add-action="{{ s.key }}" data-url="{{ url_for('api.add_action', public_id=a.public_id) }}"><svg class="icon"><use href="#i-plus"/></svg>{{ t('result.add_to_plan') }}</button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card reveal" id="whatif" aria-labelledby="whatif-h">
+      <div class="card-head">
+        <div><h2 id="whatif-h">{{ t('whatif.title') }}</h2><p class="muted small">{{ t('whatif.text') }}</p></div>
+        <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
+      </div>
+      <form class="whatif" data-whatif data-url="{{ url_for('api.predict') }}" data-base-p="{{ a.p_dropout }}">
+        <script type="application/json" data-whatif-inputs>{{ input_keys | tojson }}</script>
+        {% set enrolled = input_keys.units_enrolled|int %}
+        <div class="range-field">
+          <div class="range-head"><label for="wi-approved">{{ t('fields.units_approved.label') }}</label><output for="wi-approved" data-out="units_approved">{{ num(input_keys.units_approved|int) }}</output></div>
+          <input type="range" id="wi-approved" name="units_approved" min="0" max="{{ enrolled }}" step="1" value="{{ input_keys.units_approved|int }}" {% if enrolled == 0 %}disabled{% endif %}>
+        </div>
+        <div class="range-field">
+          <div class="range-head"><label for="wi-grade">{{ t('fields.grade.label') }}</label><output for="wi-grade" data-out="grade">{{ num('%.1f'|format(input_keys.grade)) }}</output></div>
+          <input type="range" id="wi-grade" name="grade" min="10" max="20" step="0.1" value="{{ [input_keys.grade, 10]|max }}" {% if input_keys.units_approved|int == 0 %}disabled{% endif %}>
+        </div>
+        <div class="range-field">
+          <div class="range-head"><label for="wi-woe">{{ t('fields.units_without_evaluations.label') }}</label><output for="wi-woe" data-out="units_without_evaluations">{{ num(input_keys.units_without_evaluations|int) }}</output></div>
+          <input type="range" id="wi-woe" name="units_without_evaluations" min="0" max="{{ enrolled }}" step="1" value="{{ input_keys.units_without_evaluations|int }}" {% if enrolled == 0 %}disabled{% endif %}>
+        </div>
+        <div class="flex wrap gap-3">
+          {% for key in ['tuition_up_to_date', 'debtor', 'scholarship'] %}
+          <label class="check"><input type="checkbox" name="{{ key }}" value="1" {% if input_keys[key]|int == 1 %}checked{% endif %}><span>{{ t('fields.' ~ key ~ '.label') }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="whatif-result" aria-live="polite">
+          <div><span class="small muted">{{ t('whatif.simulated') }}</span><div class="big" data-whatif-p>{{ pct(a.p_dropout) }}</div></div>
+          <div data-whatif-band>{{ band_badge(a.risk_band) }}</div>
+          <div class="small" data-whatif-delta>{{ t('whatif.no_change') }}</div>
+          <button class="btn btn-sm btn-ghost" type="button" data-whatif-reset><svg class="icon"><use href="#i-refresh"/></svg>{{ t('common.reset') }}</button>
+        </div>
+        <p class="small subtle mb-0">{{ t('whatif.caution') }}</p>
+      </form>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card reveal" id="case" aria-labelledby="case-h">
+      <h2 id="case-h">{{ t('case.title') }}</h2>
+      <form method="post" action="{{ url_for('assessments.update_case', public_id=a.public_id) }}" class="stack-sm" data-busy-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="status">{{ t('case.status') }}</label>
+          <select id="status" name="status">
+            {% for s in statuses %}<option value="{{ s }}" {% if s == a.status %}selected{% endif %}>{{ t('status.' ~ s) }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="case-notes">{{ t('case.notes') }}</label>
+          <textarea id="case-notes" name="notes" maxlength="2000" aria-describedby="case-notes-hint">{{ a.notes }}</textarea>
+          <span class="hint" id="case-notes-hint">{{ t('form.notes_hint') }}</span>
+        </div>
+        <button class="btn btn-primary" type="submit">{{ t('common.save') }}</button>
+      </form>
+      <hr>
+      <h3>{{ t('case.plan') }}</h3>
+      <div data-action-list data-empty-text="{{ t('case.plan_empty') }}">
+        {% for act in actions %}
+          <div class="action-item {{ 'done' if act.status == 'done' }}" data-action-id="{{ act.id }}">
+            <input type="checkbox" aria-label="{{ t('case.mark_done') }}" data-action-toggle data-url="{{ url_for('api.action_status', action_id=act.id) }}" {% if act.status == 'done' %}checked{% endif %}>
+            <div>
+              <div class="action-title">{{ t('actions.' ~ act.action_key ~ '.title') }}</div>
+              <div class="meta">{% if act.note %}{{ act.note }} · {% endif %}{% if act.due_date %}{{ t('dashboard.due', d=num(act.due_date)) }}{% else %}{{ t('case.no_due') }}{% endif %}</div>
+            </div>
+            <div class="actions"><button class="icon-btn" type="button" aria-label="{{ t('common.delete') }}" data-action-delete data-url="{{ url_for('api.action_delete', action_id=act.id) }}"><svg class="icon"><use href="#i-trash"/></svg></button></div>
+          </div>
+        {% else %}
+          <p class="muted small" data-action-empty>{{ t('case.plan_empty') }}</p>
+        {% endfor %}
+      </div>
+      <form class="stack-sm mt-4" data-custom-action data-url="{{ url_for('api.add_action', public_id=a.public_id) }}">
+        <div class="field">
+          <label for="custom-note">{{ t('case.custom_label') }}</label>
+          <input type="text" id="custom-note" name="note" maxlength="300" placeholder="{{ t('case.custom_placeholder') }}">
+        </div>
+        <div class="field">
+          <label for="custom-due">{{ t('case.due') }}</label>
+          <input type="date" id="custom-due" name="due_date">
+        </div>
+        <button class="btn btn-sm" type="submit"><svg class="icon"><use href="#i-plus"/></svg>{{ t('case.add_custom') }}</button>
+      </form>
+    </section>
+
+    <section class="card reveal" aria-labelledby="hist-h">
+      <h2 id="hist-h">{{ t('result.history_title') }}</h2>
+      {% if history|length > 1 %}
+        <div class="timeline" role="list" aria-label="{{ t('result.history_aria') }}">
+          {% for h in history %}
+          <a role="listitem" href="{{ url_for('assessments.detail', public_id=h.public_id) }}" {% if h.public_id == a.public_id %}aria-current="true"{% endif %} title="{{ num(h.created_at[:10]) }} · {{ pct(h.p_dropout) }}">
+            <span class="bar {{ h.risk_band }}" data-height="{{ (h.p_dropout * 100)|round(1) }}"></span>
+            <span class="num">{{ pct(h.p_dropout) }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        <p class="small subtle mt-4 mb-0">{{ t('result.history_text') }}</p>
+      {% else %}
+        <p class="muted small mb-0">{{ t('result.history_single') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card reveal" aria-labelledby="inputs-h">
+      <details class="inputs-detail">
+        <summary id="inputs-h">{{ t('result.inputs_title') }}</summary>
+        <dl class="dl mt-4">
+          {% for f in fields %}
+          <dt>{{ t('fields.' ~ f.key ~ '.label') }}</dt><dd>{{ show_value(f.feature, inputs[f.feature]) }}</dd>
+          {% endfor %}
+        </dl>
+      </details>
+    </section>
+  </aside>
+</div>
+
+<div class="alert alert-info mt-6"><svg class="icon"><use href="#i-info"/></svg><p class="small">{{ t('result.disclaimer') }}</p></div>
+
+<dialog data-action-dialog aria-labelledby="ad-title">
+  <form method="dialog" class="dialog-body stack-sm" data-action-dialog-form>
+    <h2 id="ad-title" data-action-dialog-title>{{ t('result.add_to_plan') }}</h2>
+    <div class="field">
+      <label for="ad-note">{{ t('case.note_optional') }}</label>
+      <input type="text" id="ad-note" name="note" maxlength="300">
+    </div>
+    <div class="field">
+      <label for="ad-due">{{ t('case.due') }}</label>
+      <input type="date" id="ad-due" name="due_date">
+    </div>
+  </form>
+  <div class="dialog-foot">
+    <button class="btn" type="button" data-dialog-cancel>{{ t('common.cancel') }}</button>
+    <button class="btn btn-primary" type="button" data-dialog-ok>{{ t('result.add_to_plan') }}</button>
+  </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about.title') }}{% endblock %}
+{% block page_id %}about{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('about.eyebrow') }}</span>
+    <h1>{{ t('about.title') }}</h1>
+    <p class="muted">{{ t('about.lead') }}</p>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="card" aria-labelledby="m-what">
+      <h2 id="m-what">{{ t('about.what_title') }}</h2>
+      <p>{{ t('about.what_text') }}</p>
+      <dl class="dl">
+        <dt>{{ t('about.model') }}</dt><dd>{{ t('about.model_value', c=params.tuned_settings.C) }}</dd>
+        <dt>{{ t('about.stage') }}</dt><dd>{{ t('about.stage_value') }}</dd>
+        <dt>{{ t('about.inputs') }}</dt><dd>{{ t('about.inputs_value', n=params.features|length) }}</dd>
+        <dt>{{ t('about.outputs') }}</dt><dd>{{ t('about.outputs_value') }}</dd>
+        <dt>{{ t('about.version') }}</dt><dd><code>{{ params.model_version }}</code></dd>
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="m-perf">
+      <h2 id="m-perf">{{ t('about.perf_title') }}</h2>
+      <p class="muted">{{ t('about.perf_text') }}</p>
+      <div class="grid grid-4">
+        <div class="kpi"><div class="kpi-label">{{ t('about.metric_macro_f1') }}</div><div class="kpi-value">{{ num(params.validation_metrics.macro_f1) }}</div></div>
+        <div class="kpi"><div class="kpi-label">{{ t('about.metric_dropout_recall') }}</div><div class="kpi-value">{{ pct(params.validation_metrics.dropout_recall) }}</div></div>
+        <div class="kpi"><div class="kpi-label">{{ t('about.metric_auc') }}</div><div class="kpi-value">{{ num(params.validation_metrics.roc_auc_ovr) }}</div></div>
+        <div class="kpi"><div class="kpi-label">{{ t('about.metric_brier') }}</div><div class="kpi-value">{{ num(params.validation_metrics.brier_dropout) }}</div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="m-bands">
+      <h2 id="m-bands">{{ t('about.bands_title') }}</h2>
+      <p>{{ t('about.bands_text') }}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{ t('about.band') }}</th><th>{{ t('about.rule') }}</th><th>{{ t('about.meaning') }}</th></tr></thead>
+          <tbody>
+            <tr><td><span class="band band-high"><svg class="icon"><use href="#i-risk-high"/></svg>{{ t('bands.high') }}</span></td><td class="num">≥ {{ pct(params.thresholds.high, 1) }}</td><td>{{ t('about.band_high_meaning', p=(params.thresholds.high_precision_target * 100)|int) }}</td></tr>
+            <tr><td><span class="band band-medium"><svg class="icon"><use href="#i-risk-medium"/></svg>{{ t('bands.medium') }}</span></td><td class="num">{{ pct(params.thresholds.medium, 1) }} – {{ pct(params.thresholds.high, 1) }}</td><td>{{ t('about.band_medium_meaning') }}</td></tr>
+            <tr><td><span class="band band-low"><svg class="icon"><use href="#i-risk-low"/></svg>{{ t('bands.low') }}</span></td><td class="num">&lt; {{ pct(params.thresholds.medium, 1) }}</td><td>{{ t('about.band_low_meaning', r=(params.thresholds.medium_recall_target * 100)|int) }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="m-explain">
+      <h2 id="m-explain">{{ t('about.explain_title') }}</h2>
+      <p>{{ t('about.explain_text') }}</p>
+      <p class="mb-0"><strong>{{ t('about.explain_caution') }}</strong></p>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card" aria-labelledby="m-limits">
+      <h2 id="m-limits">{{ t('about.limits_title') }}</h2>
+      <ul class="stack-sm">
+        {% for i in range(1, 7) %}<li>{{ t('about.limit' ~ i) }}</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="card" id="privacy" aria-labelledby="m-privacy">
+      <h2 id="m-privacy">{{ t('about.privacy_title') }}</h2>
+      <ul class="stack-sm">
+        {% for i in range(1, 6) %}<li>{{ t('about.privacy' ~ i) }}</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="card" aria-labelledby="m-sources">
+      <h2 id="m-sources">{{ t('about.sources_title') }}</h2>
+      <ul class="stack-sm small">
+        <li>Realinho, V., Machado, J., Baptista, L., &amp; Martins, M. V. (2022). Predicting student dropout and academic success. <em>Data</em>, 7(11), 146. <a href="https://doi.org/10.3390/data7110146" rel="noopener">doi.org/10.3390/data7110146</a></li>
+        <li>Realinho, V., Vieira Martins, M., Machado, J., &amp; Baptista, L. (2021). Predict Students' Dropout and Academic Success [Dataset]. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C5MC89" rel="noopener">doi.org/10.24432/C5MC89</a></li>
+        <li>Lundberg, S. M., &amp; Lee, S.-I. (2017). A unified approach to interpreting model predictions. NeurIPS 30.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

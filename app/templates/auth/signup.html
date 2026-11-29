@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field_error with context %}
+{% block title %}{{ t('auth.signup_title') }}{% endblock %}
+{% block page_id %}signup{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  {% with title=t('auth.signup_title'), lead=t('auth.signup_lead') %}{% include "auth/_aside.html" %}{% endwith %}
+  <section class="card auth-card" aria-labelledby="signup-h">
+    <h2 id="signup-h">{{ t('auth.signup_heading') }}</h2>
+    <form method="post" class="stack-sm" novalidate data-busy-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field {% if errors.full_name %}has-error{% endif %}">
+        <label for="full_name">{{ t('auth.full_name') }}</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form.full_name }}" autocomplete="name" maxlength="80" required>
+        {{ field_error(errors, 'full_name') }}
+      </div>
+      <div class="field {% if errors.email %}has-error{% endif %}">
+        <label for="email">{{ t('auth.email') }}</label>
+        <input type="email" id="email" name="email" value="{{ form.email }}" autocomplete="email" required>
+        {{ field_error(errors, 'email') }}
+      </div>
+      <div class="field {% if errors.password %}has-error{% endif %}">
+        <label for="password">{{ t('auth.password') }}</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint">
+        <span class="hint" id="pw-hint">{{ t('auth.password_hint') }}</span>
+        {{ field_error(errors, 'password') }}
+      </div>
+      <div class="field {% if errors.confirm %}has-error{% endif %}">
+        <label for="confirm">{{ t('auth.confirm') }}</label>
+        <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
+        {{ field_error(errors, 'confirm') }}
+      </div>
+      <div class="field {% if errors.consent %}has-error{% endif %}">
+        <label class="check"><input type="checkbox" name="consent" value="1" required><span>{{ t('auth.consent') }} <a href="{{ url_for('main.about') }}#privacy">{{ t('footer.privacy') }}</a></span></label>
+        {{ field_error(errors, 'consent') }}
+      </div>
+      <button class="btn btn-primary w-full mt-4" type="submit">{{ t('auth.signup_button') }}</button>
+    </form>
+    <p class="small mt-5 mb-0">{{ t('auth.have_account') }} <a href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a></p>
+  </section>
+</div>
+{% endblock %}

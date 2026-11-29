@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ t('landing.title') }}{% endblock %}
+{% block page_id %}landing{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="reveal">
+    <span class="eyebrow"><svg class="icon"><use href="#i-shield"/></svg>{{ t('landing.eyebrow') }}</span>
+    <h1>{{ t('landing.h1_a') }} <span class="hl">{{ t('landing.h1_b') }}</span></h1>
+    <p class="lead">{{ t('landing.lead') }}</p>
+    <div class="btn-row mt-5">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.signup') }}">{{ t('landing.cta_primary') }}<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn-lg" href="{{ url_for('auth.login') }}">{{ t('nav.login') }}</a>
+    </div>
+    <div class="trust-row">
+      <span><svg class="icon"><use href="#i-lock"/></svg>{{ t('landing.trust_private') }}</span>
+      <span><svg class="icon"><use href="#i-eye"/></svg>{{ t('landing.trust_explain') }}</span>
+      <span><svg class="icon"><use href="#i-users"/></svg>{{ t('landing.trust_human') }}</span>
+    </div>
+  </div>
+  <figure class="hero-visual reveal" aria-labelledby="hero-caption">
+    <canvas data-cohort3d data-compact="1" data-autorotate="1" aria-hidden="true"></canvas>
+    <figcaption class="hero-badge" id="hero-caption">
+      <span>{{ t('landing.visual_caption') }}</span>
+      <a href="{{ url_for('main.cohort') }}">{{ t('landing.visual_link') }}</a>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="section-head reveal">
+    <span class="eyebrow">{{ t('landing.how_eyebrow') }}</span>
+    <h2 id="how-title">{{ t('landing.how_title') }}</h2>
+    <p class="muted">{{ t('landing.how_lead') }}</p>
+  </div>
+  <ol class="steps-flow">
+    {% for i in range(1, 5) %}
+    <li class="reveal"><h3>{{ t('landing.step' ~ i ~ '_title') }}</h3><p class="muted mb-0">{{ t('landing.step' ~ i ~ '_text') }}</p></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="section" aria-labelledby="features-title">
+  <div class="section-head reveal">
+    <span class="eyebrow">{{ t('landing.features_eyebrow') }}</span>
+    <h2 id="features-title">{{ t('landing.features_title') }}</h2>
+  </div>
+  <div class="grid grid-3">
+    {% for key, icon in [('explain', 'i-eye'), ('whatif', 'i-sliders'), ('cases', 'i-clipboard'), ('batch', 'i-upload'), ('cohort', 'i-cube'), ('bilingual', 'i-message')] %}
+    <article class="card feature-card reveal">
+      <div class="feat-icon"><svg class="icon"><use href="#{{ icon }}"/></svg></div>
+      <h3>{{ t('landing.feat_' ~ key ~ '_title') }}</h3>
+      <p class="muted mb-0">{{ t('landing.feat_' ~ key ~ '_text') }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="model-title">
+  <div class="grid grid-2 items-center">
+    <div class="reveal">
+      <span class="eyebrow">{{ t('landing.model_eyebrow') }}</span>
+      <h2 id="model-title">{{ t('landing.model_title') }}</h2>
+      <p class="muted">{{ t('landing.model_text') }}</p>
+      <a href="{{ url_for('main.about') }}">{{ t('landing.model_link') }}<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+    </div>
+    <div class="grid grid-3 reveal">
+      <div class="card kpi"><div class="kpi-label">{{ t('about.metric_macro_f1') }}</div><div class="kpi-value">{{ num(params.validation_metrics.macro_f1) }}</div></div>
+      <div class="card kpi"><div class="kpi-label">{{ t('about.metric_dropout_recall') }}</div><div class="kpi-value">{{ pct(params.validation_metrics.dropout_recall) }}</div></div>
+      <div class="card kpi"><div class="kpi-label">{{ t('about.metric_auc') }}</div><div class="kpi-value">{{ num(params.validation_metrics.roc_auc_ovr) }}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band reveal">
+  <div>
+    <h2>{{ t('landing.cta_title') }}</h2>
+    <p>{{ t('landing.cta_text') }}</p>
+  </div>
+  <a class="btn btn-primary btn-lg" href="{{ url_for('auth.signup') }}">{{ t('landing.cta_primary') }}<svg class="icon"><use href="#i-arrow-right"/></svg></a>
+</section>
+{% endblock %}

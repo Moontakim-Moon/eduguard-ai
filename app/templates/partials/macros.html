@@ -1,0 +1,79 @@
+{% macro band_badge(band) -%}
+<span class="band band-{{ band }}"><svg class="icon" aria-hidden="true"><use href="#i-risk-{{ band }}"/></svg>{{ t('bands.' ~ band) }}</span>
+{%- endmacro %}
+
+{% macro status_chip(status) -%}
+<span class="chip chip-status-{{ status }}">{{ t('status.' ~ status) }}</span>
+{%- endmacro %}
+
+{% macro prob_bar(p, band) -%}
+<span class="prob-bar {{ band }}"><span class="track"><span class="fill" data-width="{{ '%.1f'|format(p * 100) }}"></span></span><strong class="num">{{ pct(p) }}</strong></span>
+{%- endmacro %}
+
+{% macro field_error(errors, key) -%}
+{% if errors.get(key) %}<p class="error" id="{{ key }}-error"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>{{ t('errors.' ~ errors[key]) }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro input_field(f, values, errors, options) -%}
+{% set err = errors.get(f.key) %}
+{% set val = values.get(f.key, '') %}
+<div class="field {% if err %}has-error{% endif %}" data-field="{{ f.key }}">
+  {% if f.kind == 'binary' %}
+    <span class="label" id="{{ f.key }}-label">{{ t('fields.' ~ f.key ~ '.label') }}</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="{{ f.key }}-label" {% if err %}aria-describedby="{{ f.key }}-error"{% endif %}>
+      {% for code, word in [(1, t('fields.' ~ f.key ~ '.yes')), (0, t('fields.' ~ f.key ~ '.no'))] %}
+        <input type="radio" id="{{ f.key }}-{{ code }}" name="{{ f.key }}" value="{{ code }}" {% if val|string == code|string %}checked{% endif %} required>
+        <label for="{{ f.key }}-{{ code }}">{{ word }}</label>
+      {% endfor %}
+    </div>
+  {% elif f.kind == 'category' %}
+    <label for="{{ f.key }}">{{ t('fields.' ~ f.key ~ '.label') }}</label>
+    <select id="{{ f.key }}" name="{{ f.key }}" required {% if err %}aria-invalid="true" aria-describedby="{{ f.key }}-error"{% endif %}>
+      <option value="">{{ t('form.choose') }}</option>
+      {% for code, text in options[f.key] %}
+        <option value="{{ code }}" {% if val|string == code|string %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  {% else %}
+    <label for="{{ f.key }}">{{ t('fields.' ~ f.key ~ '.label') }}</label>
+    <input type="number" id="{{ f.key }}" name="{{ f.key }}" value="{{ val }}" inputmode="{{ 'decimal' if f.kind == 'float' else 'numeric' }}"
+           min="{{ f.min|int }}" max="{{ f.max|int }}" step="{{ '0.01' if f.kind == 'float' else '1' }}" required
+           aria-describedby="{{ f.key }}-hint{% if err %} {{ f.key }}-error{% endif %}" {% if err %}aria-invalid="true"{% endif %}>
+  {% endif %}
+  <span class="hint" id="{{ f.key }}-hint">{{ t('fields.' ~ f.key ~ '.hint') }}</span>
+  {{ field_error(errors, f.key) }}
+</div>
+{%- endmacro %}
+
+{% macro pagination(page, pages, endpoint, args) -%}
+{% if pages > 1 %}
+<nav class="pagination" aria-label="{{ t('common.pagination') }}">
+  <span class="small muted">{{ t('common.page_of', page=page, pages=pages) }}</span>
+  <div class="btn-row">
+    {% if page > 1 %}<a class="btn btn-sm" href="{{ url_for(endpoint, page=page - 1, **args) }}"><svg class="icon"><use href="#i-arrow-left"/></svg>{{ t('common.previous') }}</a>{% endif %}
+    {% if page < pages %}<a class="btn btn-sm" href="{{ url_for(endpoint, page=page + 1, **args) }}">{{ t('common.next') }}<svg class="icon"><use href="#i-arrow-right"/></svg></a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro empty_state(title, text, cta_href=None, cta_label=None) -%}
+<div class="card empty">
+  <svg class="empty-art" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="52" fill="var(--primary-soft)"/>
+    <path d="M60 22 34 32v18c0 16 11 29 26 35 15-6 26-19 26-35V32L60 22Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <path d="m48 58 8 8 16-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h2>{{ title }}</h2>
+  <p>{{ text }}</p>
+  {% if cta_href %}<a class="btn btn-primary" href="{{ cta_href }}"><svg class="icon"><use href="#i-plus"/></svg>{{ cta_label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro confirm_form(action, label, title, body, btn_class='btn-danger', extra='') -%}
+<form method="post" action="{{ action }}" data-confirm data-confirm-title="{{ title }}" data-confirm-body="{{ body }}" data-confirm-ok="{{ label }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ extra }}
+  <button type="submit" class="btn btn-sm {{ btn_class }}"><svg class="icon"><use href="#i-trash"/></svg>{{ label }}</button>
+</form>
+{%- endmacro %}

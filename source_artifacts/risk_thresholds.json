@@ -1,0 +1,46 @@
+{
+  "final_model": "Logistic Regression",
+  "stage": "B",
+  "tuned_settings": {
+    "C": 0.3
+  },
+  "calibrated": false,
+  "sensitive_features_removed": true,
+  "features": [
+    "Application mode",
+    "Course",
+    "Previous qualification",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Daytime/evening attendance",
+    "Displaced",
+    "Application order",
+    "Age at enrollment",
+    "Debtor",
+    "Tuition fees up to date",
+    "Scholarship holder",
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)",
+    "Curricular units 1st sem (approval ratio)",
+    "Curricular units 1st sem (without evaluations share)",
+    "Curricular units 1st sem (no units recorded)"
+  ],
+  "class_names": [
+    "Dropout",
+    "Enrolled",
+    "Graduate"
+  ],
+  "risk_score": "Predicted probability of Dropout (class 0)",
+  "high_threshold": 0.3707,
+  "medium_threshold": 0.1113,
+  "high_precision_target": 0.75,
+  "medium_recall_target": 0.9,
+  "sklearn_version": "1.6.1",
+  "shap_version": "0.54.1"
+}

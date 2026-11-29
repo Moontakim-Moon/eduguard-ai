@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import band_badge, status_chip, empty_state with context %}
+{% block title %}{{ t('dashboard.title') }}{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ t('dashboard.eyebrow') }}</span>
+    <h1>{{ t('dashboard.greeting', name=current_user.full_name.split(' ')[0]) }}</h1>
+    <p class="muted">{{ t('dashboard.lead') }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('batches.new') }}"><svg class="icon"><use href="#i-upload"/></svg>{{ t('nav.batches') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('assessments.new') }}" data-testid="new-assessment"><svg class="icon"><use href="#i-plus"/></svg>{{ t('nav.new') }}</a>
+  </div>
+</div>
+
+{% if d.total == 0 %}
+  {{ empty_state(t('dashboard.empty_title'), t('dashboard.empty_text'), url_for('assessments.new'), t('nav.new')) }}
+  <div class="grid grid-2 mt-5">
+    <a class="card feature-card" href="{{ url_for('batches.new') }}"><div class="feat-icon"><svg class="icon"><use href="#i-upload"/></svg></div><h3>{{ t('dashboard.try_batch_title') }}</h3><p class="muted mb-0">{{ t('dashboard.try_batch_text') }}</p></a>
+    <a class="card feature-card" href="{{ url_for('main.about') }}"><div class="feat-icon"><svg class="icon"><use href="#i-info"/></svg></div><h3>{{ t('dashboard.learn_title') }}</h3><p class="muted mb-0">{{ t('dashboard.learn_text') }}</p></a>
+  </div>
+{% else %}
+<div class="grid grid-4">
+  <div class="card kpi reveal"><div class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-list"/></svg></span>{{ t('dashboard.kpi_total') }}</div><div class="kpi-value" data-count="{{ d.total }}">{{ num(d.total) }}</div><div class="kpi-note">{{ t('dashboard.kpi_total_note') }}</div></div>
+  <div class="card kpi is-high reveal"><div class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-risk-high"/></svg></span>{{ t('dashboard.kpi_high') }}</div><div class="kpi-value" data-count="{{ d.bands.high }}">{{ num(d.bands.high) }}</div><div class="kpi-note">{{ t('dashboard.kpi_high_note', n=d.attention|length) }}</div></div>
+  <div class="card kpi reveal"><div class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>{{ t('dashboard.kpi_planned') }}</div><div class="kpi-value" data-count="{{ d.actions_planned }}">{{ num(d.actions_planned) }}</div><div class="kpi-note">{{ t('dashboard.kpi_planned_note') }}</div></div>
+  <div class="card kpi reveal"><div class="kpi-label"><span class="kpi-icon"><svg class="icon"><use href="#i-check-circle"/></svg></span>{{ t('dashboard.kpi_done') }}</div><div class="kpi-value" data-count="{{ d.actions_done }}">{{ num(d.actions_done) }}</div><div class="kpi-note">{{ t('dashboard.kpi_done_note', n=d.statuses.closed) }}</div></div>
+</div>
+
+<div class="grid grid-main mt-5">
+  <div class="stack">
+    <section class="card reveal" aria-labelledby="attention-h">
+      <div class="card-head">
+        <div><h2 id="attention-h">{{ t('dashboard.attention_title') }}</h2><p class="muted small">{{ t('dashboard.attention_text') }}</p></div>
+        <a class="btn btn-sm" href="{{ url_for('assessments.list_view', band='high', sort='risk_desc') }}">{{ t('common.view_all') }}</a>
+      </div>
+      {% if d.attention %}
+      <div class="table-wrap">
+        <table class="responsive-table">
+          <thead><tr><th>{{ t('cases.col_ref') }}</th><th>{{ t('cases.col_risk') }}</th><th>{{ t('cases.col_status') }}</th><th>{{ t('cases.col_date') }}</th></tr></thead>
+          <tbody>
+          {% for a in d.attention %}
+            <tr>
+              <td data-label="{{ t('cases.col_ref') }}"><a class="row-link" href="{{ url_for('assessments.detail', public_id=a.public_id) }}">{{ a.student_ref }}</a></td>
+              <td data-label="{{ t('cases.col_risk') }}"><span class="flex items-center gap-2">{{ band_badge(a.risk_band) }}<strong class="num">{{ pct(a.p_dropout) }}</strong></span></td>
+              <td data-label="{{ t('cases.col_status') }}">{{ status_chip(a.status) }}</td>
+              <td data-label="{{ t('cases.col_date') }}" class="num">{{ num(a.created_at[:10]) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="alert alert-info"><svg class="icon"><use href="#i-check-circle"/></svg><p>{{ t('dashboard.attention_none') }}</p></div>
+      {% endif %}
+    </section>
+
+    <section class="card reveal" aria-labelledby="weekly-h">
+      <div class="card-head"><div><h2 id="weekly-h">{{ t('dashboard.weekly_title') }}</h2><p class="muted small">{{ t('dashboard.weekly_text') }}</p></div></div>
+      {% if d.weekly %}
+        {% set max_n = d.weekly | map(attribute='n') | max %}
+        <div class="weekly" role="img" aria-label="{{ t('dashboard.weekly_aria') }}">
+          {% for w in d.weekly %}
+          <div class="col">
+            <div class="stack-bar" data-height="{{ (w.n / max_n * 100)|round(1) }}" title="{{ t('dashboard.weekly_tip', n=w.n, h=w.high or 0) }}">
+              <span class="seg-high" data-height="{{ ((w.high or 0) / w.n * 100)|round(1) }}"></span>
+              <span class="seg-all" data-height="{{ (100 - (w.high or 0) / w.n * 100)|round(1) }}"></span>
+            </div>
+            <span class="lbl num">{{ num(w.first_day[5:]) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <ul class="legend mt-4 flex wrap gap-3"><li><span class="sw sw-high"></span>{{ t('bands.high') }}</li><li><span class="sw" data-sw="all"></span>{{ t('dashboard.weekly_other') }}</li></ul>
+      {% else %}
+        <p class="muted">{{ t('dashboard.weekly_none') }}</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card reveal" aria-labelledby="bands-h">
+      <h2 id="bands-h">{{ t('dashboard.bands_title') }}</h2>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 168 168" role="img" aria-label="{{ t('dashboard.bands_aria', h=d.bands.high, m=d.bands.medium, l=d.bands.low) }}" data-donut='{{ {"high": d.bands.high, "medium": d.bands.medium, "low": d.bands.low} | tojson }}'>
+          <circle class="seg-empty" cx="84" cy="84" r="62"></circle>
+          <text x="84" y="80" text-anchor="middle" font-size="30">{{ num(d.total) }}</text>
+          <text x="84" y="102" text-anchor="middle" font-size="12" font-weight="600">{{ t('dashboard.bands_center') }}</text>
+        </svg>
+        <ul class="legend">
+          {% for b in ['high', 'medium', 'low'] %}
+          <li><span class="sw sw-{{ b }}"></span>{{ t('bands.' ~ b) }} <strong class="num">{{ num(d.bands[b]) }}</strong></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="card reveal" aria-labelledby="todo-h">
+      <div class="card-head"><h2 id="todo-h">{{ t('dashboard.todo_title') }}</h2></div>
+      {% if d.actions %}
+        {% for act in d.actions %}
+        <div class="action-item">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+          <div>
+            <a class="action-title" href="{{ url_for('assessments.detail', public_id=act.public_id) }}#case">{{ t('actions.' ~ act.action_key ~ '.title') }}</a>
+            <div class="meta">{{ act.student_ref }}{% if act.due_date %} · {{ t('dashboard.due', d=num(act.due_date)) }}{% endif %}</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted mb-0">{{ t('dashboard.todo_none') }}</p>
+      {% endif %}
+    </section>
+
+    <section class="card reveal" aria-labelledby="activity-h">
+      <h2 id="activity-h">{{ t('dashboard.activity_title') }}</h2>
+      <ul class="stack-sm small">
+        {% for e in d.activity %}
+          <li class="flex between gap-3"><span>{{ t('audit.' ~ e.action) }}</span><span class="subtle num">{{ num(e.created_at[:16]|replace('T', ' ')) }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

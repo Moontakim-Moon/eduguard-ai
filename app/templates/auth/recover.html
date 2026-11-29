@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import field_error with context %}
+{% block title %}{{ t('auth.recover_title') }}{% endblock %}
+{% block page_id %}recover{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  {% with title=t('auth.recover_title'), lead=t('auth.recover_lead') %}{% include "auth/_aside.html" %}{% endwith %}
+  <section class="card auth-card" aria-labelledby="recover-h">
+    <h2 id="recover-h">{{ t('auth.recover_heading') }}</h2>
+    {% if errors.form %}
+      <div class="alert alert-error mb-4" role="alert"><svg class="icon"><use href="#i-alert"/></svg><p>{{ t('errors.' ~ errors.form) }}</p></div>
+    {% endif %}
+    <form method="post" class="stack-sm" novalidate data-busy-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="email">{{ t('auth.email') }}</label>
+        <input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="code">{{ t('auth.recovery_code') }}</label>
+        <input type="text" id="code" name="code" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required aria-describedby="code-hint">
+        <span class="hint" id="code-hint">{{ t('auth.recovery_code_hint') }}</span>
+      </div>
+      <div class="field {% if errors.password %}has-error{% endif %}">
+        <label for="password">{{ t('auth.new_password') }}</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required aria-describedby="pw-hint">
+        <span class="hint" id="pw-hint">{{ t('auth.password_hint') }}</span>
+        {{ field_error(errors, 'password') }}
+      </div>
+      <div class="field {% if errors.confirm %}has-error{% endif %}">
+        <label for="confirm">{{ t('auth.confirm') }}</label>
+        <input type="password" id="confirm" name="confirm" autocomplete="new-password" required>
+        {{ field_error(errors, 'confirm') }}
+      </div>
+      <button class="btn btn-primary w-full mt-4" type="submit">{{ t('auth.recover_button') }}</button>
+    </form>
+    <div class="alert alert-info mt-5"><svg class="icon"><use href="#i-info"/></svg><p class="small">{{ t('auth.recover_no_code') }}</p></div>
+  </section>
+</div>
+{% endblock %}
