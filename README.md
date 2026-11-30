@@ -57,7 +57,7 @@ flask --app wsgi init-db
 flask --app wsgi run
 ```
 
-Open EduGuard AI.com, create an account, and save the recovery code shown once.
+Open <http://127.0.0.1:5000>, create an account, and save the recovery code shown once.
 
 Make your account an administrator (optional):
 
