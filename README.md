@@ -3,7 +3,7 @@
 **An explainable early-warning web application for student dropout risk.**
 EduGuard AI helps student advisors estimate each student's dropout risk after the first semester, see *why* the model gave that estimate, and plan and track support. Every decision stays with a human advisor.
 
-🌐 **Live Demo:** [https://moontakimmoon.pythonanywhere.com/](https://moontakimmoon.pythonanywhere.com/)
+🌐 **Live Demo:** [EduGuard AI.com](https://moontakimmoon.pythonanywhere.com/)
 
 This is the "Working application" milestone of the EduGuard AI machine-learning course project. It uses the final model from the project notebooks (tuned multinomial Logistic Regression, Stage B, 23 features, sensitive attributes removed).
 
