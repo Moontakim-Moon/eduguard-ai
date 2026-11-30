@@ -9,7 +9,7 @@ This is the "Working application" milestone of the EduGuard AI machine-learning 
 
 | | |
 |---|---|
-| **Live App** | [moontakimmoon.pythonanywhere.com](https://moontakimmoon.pythonanywhere.com/) |
+| **Live App** | [EduGuard AI.com](https://moontakimmoon.pythonanywhere.com/) |
 | Languages | English and বাংলা (complete interface) |
 | Themes | Light, dark and system |
 | Hosting | PythonAnywhere free plan (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
