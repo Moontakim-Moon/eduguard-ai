@@ -211,3 +211,32 @@ def test_accessibility_basics(browser, base_url):
         page.click(f".lang-switch button[value={lang}]")
         page.wait_for_load_state()
         assert page.locator("html").get_attribute("lang") == lang
+
+
+def test_code_guide_and_excel_upload_in_browser(browser, base_url, tmp_path):
+    openpyxl = pytest.importorskip("openpyxl")
+    page = new_page(browser, viewport={"width": 390, "height": 900}, accept_downloads=True)
+    sign_up(page, base_url, "excel@example.com")
+    page.goto(f"{base_url}/batches/new")
+    with page.expect_download() as info:
+        page.click("[data-testid=template-xlsx]")
+    template = tmp_path / "template.xlsx"
+    info.value.save_as(template)
+    wb = openpyxl.load_workbook(template)
+    ws = wb["Students"]
+    ws["A3"] = "XL-BROWSER"
+    for col in range(2, ws.max_column + 1):
+        ws.cell(row=3, column=col, value=ws.cell(row=2, column=col).value)
+    ws["B3"] = "Informatics Engineering"
+    wb.save(template)
+    page.set_input_files("#file", str(template))
+    page.click("[data-testid=upload-batch]")
+    page.wait_for_url("**/batches/*")
+    assert page.locator("tbody tr").count() == 2
+    page.goto(f"{base_url}/batches/code-guide")
+    assert page.locator("h1").count() == 1
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    page.click(".lang-switch button[value=bn]")
+    page.wait_for_load_state()
+    assert "কোড নির্দেশিকা" in page.locator("h1").inner_text()
+    assert page.console_errors == []

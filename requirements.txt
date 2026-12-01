@@ -1,3 +1,4 @@
 # Runtime dependencies (the deployed web app needs only these)
 Flask>=3.0,<4
 numpy>=1.24
+openpyxl>=3.1           # Excel (.xlsx) batch template and uploads

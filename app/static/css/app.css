@@ -547,3 +547,15 @@ details.inputs-detail summary { cursor: pointer; font-weight: 700; color: var(--
 }
 .grid > * { min-width: 0; }
 @media (max-width: 960px) { .grid-main { grid-template-columns: minmax(0, 1fr); } }
+
+/* Batch upload error list and code guide */
+.row-errors { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.code-guide-jump { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
+.code-guide-details summary { cursor: pointer; font-weight: 650; color: var(--primary); padding: 4px 0; }
+.h3 { font-size: 1.1rem; }
+@media (max-width: 560px) {
+  .btn { white-space: normal; text-align: center; }
+  .page-head .btn-row { width: 100%; }
+  .page-head .btn-row > .btn { flex: 1 1 100%; }
+}
+code { overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-"""Batch risk screening from a CSV file."""
+"""Batch risk screening from a CSV or Excel file, plus templates and the code guide."""
 
 from __future__ import annotations
 
@@ -9,8 +9,14 @@ from flask import Blueprint, Response, abort, current_app, flash, g, redirect, r
 from ..i18n import translate as t
 from ..security import login_required, rate_limited
 from ..services import assessments as svc
-from ..services.csv_io import CsvError, parse_upload, template_csv, to_csv
+from ..ml import labels
+from ..services import category_lookup
+from ..services.csv_io import CsvError, code_guide_rows, parse_upload, parse_xlsx, template_csv, to_csv
 from ..services.inputs import FIELDS
+from ..services.xlsx_template import build_template
+
+ALLOWED_EXTENSIONS = (".csv", ".xlsx")
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 bp = Blueprint("batches", __name__)
 
@@ -33,12 +39,14 @@ def new():
         if upload is None or not upload.filename:
             flash(t("batch.error.no_file"), "error")
             return render_template("pages/batch_new.html", result=None), 400
-        if not upload.filename.lower().endswith(".csv"):
+        filename = upload.filename.lower()
+        if not filename.endswith(ALLOWED_EXTENSIONS):
             flash(t("batch.error.not_csv"), "error")
             return render_template("pages/batch_new.html", result=None), 400
         raw = upload.read(current_app.config["MAX_CONTENT_LENGTH"] + 1)
+        parser = parse_xlsx if filename.endswith(".xlsx") else parse_upload
         try:
-            valid, errors = parse_upload(raw, current_app.config["BATCH_MAX_ROWS"])
+            valid, errors = parser(raw, current_app.config["BATCH_MAX_ROWS"], g.lang)
         except CsvError as exc:
             flash(t(f"batch.error.{exc.code}", **exc.info), "error")
             return render_template("pages/batch_new.html", result=None), 400
@@ -57,8 +65,41 @@ def new():
 @bp.get("/batches/template.csv")
 @login_required
 def template():
-    return Response(template_csv(), mimetype="text/csv",
+    return Response(template_csv(g.lang), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=eduguard_batch_template.csv"})
+
+
+@bp.get("/batches/template.xlsx")
+@login_required
+def template_xlsx():
+    return Response(build_template(g.lang), mimetype=XLSX_MIME,
+                    headers={"Content-Disposition": "attachment; filename=eduguard_batch_template.xlsx"})
+
+
+@bp.get("/batches/code-guide")
+@login_required
+def code_guide():
+    sections = []
+    for step in (1, 2, 3):
+        items = []
+        for f in (f for f in FIELDS if f.step == step):
+            if f.kind == "category":
+                options = [(code, en, bn) for code, _uci, en, bn in labels.CATEGORY_LABELS[f.feature]]
+            elif f.kind == "binary":
+                options = [(code, category_lookup.readable(f, code, "en"), category_lookup.readable(f, code, "bn"))
+                           for code in (1, 0)]
+            else:
+                options = []
+            items.append({"field": f, "options": options})
+        sections.append({"step": step, "items": items})
+    return render_template("pages/code_guide.html", sections=sections)
+
+
+@bp.get("/batches/code-guide.csv")
+@login_required
+def code_guide_csv():
+    return Response(to_csv(["field", "code", "label_en", "label_bn"], code_guide_rows()), mimetype="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=eduguard_code_guide.csv"})
 
 
 @bp.get("/batches/<public_id>")

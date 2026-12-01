@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ t('code_guide.title') }}{% endblock %}
+{% block page_id %}code-guide{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="{{ t('common.breadcrumb') }}">
+  <a href="{{ url_for('batches.list_view') }}">{{ t('nav.batches') }}</a><span aria-hidden="true">/</span>
+  <a href="{{ url_for('batches.new') }}">{{ t('batch.new_title') }}</a><span aria-hidden="true">/</span>
+  <span>{{ t('code_guide.title') }}</span>
+</nav>
+<div class="page-head">
+  <div>
+    <span class="eyebrow"><svg class="icon"><use href="#i-file"/></svg>{{ t('code_guide.eyebrow') }}</span>
+    <h1>{{ t('code_guide.title') }}</h1>
+    <p class="muted">{{ t('code_guide.lead') }}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn" href="{{ url_for('batches.code_guide_csv') }}"><svg class="icon"><use href="#i-download"/></svg>{{ t('code_guide.download') }}</a>
+    <a class="btn btn-primary" href="{{ url_for('batches.template_xlsx') }}"><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.template_xlsx') }}</a>
+  </div>
+</div>
+
+<div class="alert alert-info mb-4"><svg class="icon"><use href="#i-info"/></svg>
+  <div>
+    <p class="mb-2"><strong>{{ t('code_guide.how_title') }}</strong></p>
+    <ul class="small mb-0">
+      <li>{{ t('code_guide.how_names') }}</li>
+      <li>{{ t('code_guide.how_codes') }}</li>
+      <li>{{ t('code_guide.how_numbers') }}</li>
+    </ul>
+  </div>
+</div>
+
+<nav class="card mb-4" aria-labelledby="jump-h">
+  <h2 id="jump-h" class="h3">{{ t('code_guide.jump') }}</h2>
+  <ul class="code-guide-jump">
+    {% for section in sections %}{% for item in section['items'] %}
+      <li><a href="#col-{{ item.field.key }}">{{ t('fields.' ~ item.field.key ~ '.label') }}</a></li>
+    {% endfor %}{% endfor %}
+  </ul>
+</nav>
+
+{% for section in sections %}
+<section class="stack mb-4" aria-labelledby="step-{{ section.step }}">
+  <h2 id="step-{{ section.step }}">{{ t('form.step' ~ section.step ~ '_title') }}</h2>
+  {% for item in section['items'] %}
+  {% set f = item.field %}
+  <article class="card" id="col-{{ f.key }}" aria-labelledby="col-{{ f.key }}-h">
+    <div class="card-head">
+      <div>
+        <h3 id="col-{{ f.key }}-h">{{ t('fields.' ~ f.key ~ '.label') }}</h3>
+        <p class="small muted">{{ t('fields.' ~ f.key ~ '.hint') }}</p>
+      </div>
+      <span class="chip">{{ t('code_guide.type_' ~ f.kind) }}</span>
+    </div>
+    <p class="small mb-2">{{ t('code_guide.column_name') }}: <code>{{ f.feature }}</code></p>
+    {% if item.options %}
+      <details class="code-guide-details" {% if item.options|length <= 2 %}open{% endif %}>
+        <summary>{{ t('code_guide.show_options', n=item.options|length) }}</summary>
+        <div class="table-wrap mt-2">
+          <table class="responsive-table">
+            <thead><tr><th>{{ t('code_guide.code') }}</th><th>English</th><th>বাংলা</th></tr></thead>
+            <tbody>
+            {% for code, en, bn in item.options %}
+              <tr>
+                <td data-label="{{ t('code_guide.code') }}" class="num">{{ code }}</td>
+                <td data-label="English" lang="en">{{ en }}</td>
+                <td data-label="বাংলা" lang="bn">{{ bn }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <p class="small mb-0">{{ t('code_guide.range', min=num(f.min|int), max=num(f.max|int)) }}{% if f.kind == 'float' %} · {{ t('code_guide.decimal_ok') }}{% else %} · {{ t('code_guide.whole_only') }}{% endif %}</p>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<div class="btn-row mt-5">
+  <a class="btn" href="{{ url_for('batches.new') }}"><svg class="icon"><use href="#i-arrow-left"/></svg>{{ t('code_guide.back') }}</a>
+</div>
+{% endblock %}

@@ -73,14 +73,14 @@ def test_every_category_label_has_both_languages():
 
 
 def test_csv_template_round_trip():
-    header = template_csv()
+    header = template_csv(example=False)
     row = "S-9," + ",".join(VALID_FORM[f.key] for f in FIELDS)
     valid, errors = parse_upload((header + row + "\n").encode(), max_rows=10)
     assert errors == [] and valid[0][0] == "S-9"
 
 
 def test_csv_reports_row_errors_and_missing_columns():
-    header = template_csv()
+    header = template_csv(example=False)
     bad = "S-1," + ",".join(VALID_FORM[f.key] for f in FIELDS).replace(",2,11,", ",9,11,", 1)
     valid, errors = parse_upload((header + bad + "\n").encode(), max_rows=10)
     assert not valid and errors[0]["line"] == 2
@@ -92,7 +92,7 @@ def test_csv_reports_row_errors_and_missing_columns():
 
 
 def test_csv_row_limit():
-    header = template_csv()
+    header = template_csv(example=False)
     row = ",".join(VALID_FORM[f.key] for f in FIELDS)
     body = "".join(f"S-{i},{row}\n" for i in range(5))
     with pytest.raises(CsvError) as exc:

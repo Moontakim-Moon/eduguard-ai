@@ -36,6 +36,12 @@ SQLite file on persistent disk (instance/eduguard.sqlite3)
 4. `services/assessments.create` → `ml/engine.predict` (engineered features → vector → softmax → band → SHAP) → rows inserted in one transaction → audit entry.
 5. Redirect to `/assessments/<public_id>`; the page shows the gauge, probabilities, factors, suggestions, what-if, case follow-up and history.
 
+## Batch files (CSV and Excel)
+
+- `services/csv_io.py` parses CSV (`parse_upload`) and Excel (`parse_xlsx`, openpyxl read-only, cached values only, so formulas and macros are never run) through one shared row parser: same 1 MB / 500-row limits, same validation, same errors.
+- `services/category_lookup.py` converts option names (English or Bangla) or codes into dataset codes. Option names are unique within each column (unit-tested), so every name maps to exactly one code. Unknown values get "Did you mean" suggestions.
+- `services/xlsx_template.py` builds the Excel template: a Students sheet with dropdowns (list validation referencing a hidden Lists sheet, because inline lists are limited to 255 characters), number range checks, a How to use sheet and a Code guide sheet.
+
 ## Internationalisation
 
 - `app/translations/en.json` and `bn.json` hold every interface string (same keys; a unit test enforces parity and that every template key exists).

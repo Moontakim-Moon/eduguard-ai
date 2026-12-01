@@ -20,7 +20,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="field">
         <label for="file">{{ t('batch.file_label') }}</label>
-        <input type="file" id="file" name="file" accept=".csv,text/csv" required aria-describedby="file-hint">
+        <input type="file" id="file" name="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required aria-describedby="file-hint">
         <span class="hint" id="file-hint">{{ t('batch.file_hint', rows=500) }}</span>
       </div>
       <button class="btn btn-primary" type="submit" data-testid="upload-batch"><svg class="icon"><use href="#i-upload"/></svg>{{ t('batch.run') }}</button>
@@ -43,7 +43,21 @@
           <tbody>
           {% for e in result.errors[:100] %}
             <tr><td class="num">{{ num(e.line) }}</td><td>{{ e.ref or '—' }}</td>
-              <td class="small">{% for k, v in e.errors.items() %}{{ t('fields.' ~ k ~ '.label') if k != 'student_ref' else t('form.ref_label') }}: {{ t('errors.' ~ v) }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+              <td class="small">
+                <ul class="row-errors">
+                {% for k, v in e.errors.items() %}
+                  {% set d = (e.details or {}).get(k) %}
+                  <li><strong>{{ t('fields.' ~ k ~ '.label') if k != 'student_ref' else t('form.ref_label') }}:</strong>
+                    {% if v == 'invalid_option' and d %}
+                      {{ t('errors.invalid_value', value=d.value) }}
+                      {% if d.suggestions %}{{ t('errors.did_you_mean', options=d.suggestions|join(', ')) }}{% else %}<a href="{{ url_for('batches.code_guide') }}#col-{{ k }}">{{ t('errors.see_code_guide') }}</a>{% endif %}
+                    {% else %}
+                      {{ t('errors.' ~ v) }}
+                    {% endif %}
+                  </li>
+                {% endfor %}
+                </ul>
+              </td></tr>
           {% endfor %}
           </tbody>
         </table>
@@ -55,11 +69,14 @@
     <section class="card">
       <h2>{{ t('batch.format_title') }}</h2>
       <p class="muted small">{{ t('batch.format_text') }}</p>
-      <div class="btn-row">
-        <a class="btn btn-sm" href="{{ url_for('batches.template') }}"><svg class="icon"><use href="#i-file"/></svg>{{ t('batch.template') }}</a>
-        <a class="btn btn-sm" href="{{ url_for('static', filename='sample_students.csv') }}" download><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.sample') }}</a>
+      <div class="stack-sm">
+        <a class="btn btn-sm btn-primary w-full" href="{{ url_for('batches.template_xlsx') }}" data-testid="template-xlsx"><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.template_xlsx') }}</a>
+        <a class="btn btn-sm w-full" href="{{ url_for('batches.template') }}"><svg class="icon"><use href="#i-file"/></svg>{{ t('batch.template') }}</a>
+        <a class="btn btn-sm w-full" href="{{ url_for('batches.code_guide') }}" data-testid="code-guide"><svg class="icon"><use href="#i-list"/></svg>{{ t('batch.code_guide') }}</a>
+        <a class="btn btn-sm btn-ghost w-full" href="{{ url_for('static', filename='sample_students.csv') }}" download><svg class="icon"><use href="#i-download"/></svg>{{ t('batch.sample') }}</a>
       </div>
-      <p class="small subtle mt-4 mb-0">{{ t('batch.sample_note') }}</p>
+      <p class="small subtle mt-4 mb-0">{{ t('batch.example_note') }}</p>
+      <p class="small subtle mt-2 mb-0">{{ t('batch.sample_note') }}</p>
     </section>
     <section class="card">
       <h2>{{ t('batch.privacy_title') }}</h2>

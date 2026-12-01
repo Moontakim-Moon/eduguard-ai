@@ -31,7 +31,7 @@ EduGuard AI runs on PythonAnywhere's free **Beginner** account. It costs nothing
    cd eduguard-ai
    ```
 
-4. **Create a virtual environment and install** (Flask and NumPy only):
+4. **Create a virtual environment and install** (Flask, NumPy and openpyxl only):
    ```bash
    python3.12 -m venv ~/.virtualenvs/eduguard
    source ~/.virtualenvs/eduguard/bin/activate
@@ -77,7 +77,7 @@ EduGuard AI runs on PythonAnywhere's free **Beginner** account. It costs nothing
 cd ~/eduguard-ai
 git pull
 source ~/.virtualenvs/eduguard/bin/activate
-pip install -r requirements.txt     # only if requirements changed
+pip install -r requirements.txt     # needed when requirements change (openpyxl was added for Excel uploads)
 flask --app wsgi init-db            # applies any new migrations (safe to repeat)
 ```
 Then click **Reload** on the Web tab.

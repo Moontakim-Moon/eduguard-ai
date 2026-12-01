@@ -21,7 +21,7 @@ Sources: **P** = project proposal ("Final EduGuard_AI_Project_Proposal.docx", se
 | 15 | Transactions for multi-step operations | S | batch creation, deletions | `test_batch_upload_isolation_and_delete` |
 | 16 | Dashboard, history, search, filter, sort, pagination, export | S | dashboard, cases list, timeline, CSV/JSON export | `test_search_filter_sort_and_pagination`, `test_account_export_and_deletion` |
 | 17 | Audit trail without sensitive data | S | `services/audit.py`, admin audit page | `test_admin_area_is_protected_and_privacy_preserving` |
-| 18 | Complete English and Bangla interface | S | `translations/en.json` and `bn.json` (625 keys each), Bangla digits | `test_translation_catalogs_have_identical_keys_and_placeholders`, `test_every_static_template_key_exists`, `test_language_and_theme_preferences_persist` |
+| 18 | Complete English and Bangla interface | S | `translations/en.json` and `bn.json` (661 keys each), Bangla digits | `test_translation_catalogs_have_identical_keys_and_placeholders`, `test_every_static_template_key_exists`, `test_language_and_theme_preferences_persist` |
 | 19 | Light, dark and system themes, remembered | S | CSS variables, toggle, profile and cookie | `test_full_advisor_journey` (theme persists after reload) |
 | 20 | Responsive layout, no horizontal overflow | S | responsive CSS, mobile tables and menu | `test_responsive_layout_has_no_horizontal_overflow` (390 px, 768 px) |
 | 21 | Purposeful animation and 3D, reduced-motion support | S | reveal and gauge animations; 3D cohort map with lazy start | manual screenshots; reduced-motion CSS |
@@ -30,3 +30,4 @@ Sources: **P** = project proposal ("Final EduGuard_AI_Project_Proposal.docx", se
 | 24 | Account data export and safe deletion | S | profile export, deletion with password and typed word, last-admin guard | `test_account_export_and_deletion`, `test_last_admin_cannot_delete_account` |
 | 25 | Zero-cost deployment with public URL | S | PythonAnywhere guide | **Needs the owner's PythonAnywhere account** (see DEPLOYMENT.md) |
 | 26 | Health check, error handling | S | `/health`, error pages, logged 500s | `test_health` |
+| 27 | Batch files usable without knowing codes: readable option names (EN/BN), Excel template with dropdowns, code guide, helpful errors | S | `services/category_lookup.py`, `services/xlsx_template.py`, `csv_io.parse_xlsx`, `/batches/template.xlsx`, `/batches/code-guide` | `tests/unit/test_batch_files.py`, `tests/integration/test_batch_files.py`, `test_code_guide_and_excel_upload_in_browser` |
